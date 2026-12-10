@@ -1,0 +1,1 @@
+{"description":"Paste a video transcript and get a preflight-checked YouTube upload pack: titles, description with chapters, tags, hashtags, pinned comment, cards/end-screen plan, community post and a missing-items checklist — free, in your browser.","license":"MIT","name":"youtube-upload-pack-studio","scripts":{"test":"node --test tests/pack.test.js"},"version":"1.0.0"}

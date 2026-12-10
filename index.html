@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload Pack Studio — YouTube Chapters, Description, Tags &amp; Upload Metadata Generator</title>
+<meta name="description" content="YouTube upload metadata generator: paste a video transcript and get a preflight-checked upload pack — 3 title options with length checks, a description with validated chapters, tags capped at 500 characters, hashtags, a pinned comment, a cards/end-screen plan, a community post and a missing-items checklist. Free, in your browser.">
+<style>
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#111827}
+  header{background:#0f172a;color:#fff;padding:20px}
+  header h1{margin:0;font-size:24px}
+  header h1 span{color:#f87171}
+  header p{margin:6px 0 0;color:#cbd5e1;max-width:880px;line-height:1.5}
+  main{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:20px;padding:20px;max-width:1280px;margin:0 auto;align-items:start}
+  main>*{min-width:0}
+  @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+  .panel{background:#fff;border-radius:12px;padding:18px;margin-bottom:20px}
+  .panel h2{margin:0 0 6px;font-size:18px}
+  .panel h3{margin:18px 0 6px;font-size:15px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+  textarea,input[type=text]{width:100%;min-width:0;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:13.5px;background:#f8fafc}
+  textarea{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+  button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600}
+  .btn-primary{background:#dc2626;color:#fff}
+  .btn-dark{background:#0f172a;color:#fff}
+  .btn-ghost{background:#e5e7eb;color:#111827}
+  .btn-copy{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:6px 12px;font-size:13px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .hint{font-size:13px;color:#475569;line-height:1.5}
+  .error-box{display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;line-height:1.55;margin-top:12px;overflow-wrap:anywhere}
+  .fmt-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere}
+  .fmt-box code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;overflow-wrap:anywhere}
+  /* Status + issues */
+  .status{border-radius:10px;padding:12px 14px;font-weight:700;line-height:1.5;margin-bottom:14px;overflow-wrap:anywhere}
+  .status.ready{background:#dcfce7;border:1px solid #86efac;color:#14532d}
+  .status.blocked{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+  .status.warnonly{background:#fffbeb;border:1px solid #fde68a;color:#713f12}
+  .issues{margin:8px 0 0;padding:0;list-style:none}
+  .issues li{border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+  .issues li.error{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+  .issues li.warn{background:#fffbeb;border:1px solid #fde68a;color:#713f12}
+  .ok-note{font-size:13px;color:#166534;font-weight:600;margin:8px 0 0}
+  /* Pack sections */
+  .sec-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+  .sec-head h3{margin:0;font-size:15px}
+  .sec-head .spacer{flex:1 1 auto}
+  .copied{color:#166534;font-size:12.5px;font-weight:700}
+  .charcount{font-size:12.5px;color:#64748b;font-weight:700}
+  .charcount.over{color:#b91c1c}
+  .title-row{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:8px 0}
+  .title-row .tstyle{font-size:12px;font-weight:800;letter-spacing:.04em;color:#991b1b;text-transform:uppercase}
+  .ch-row{display:flex;gap:8px;margin:6px 0;align-items:center}
+  .ch-row input[type=text]{background:#fff}
+  .ch-row .ch-time{flex:0 0 84px;text-align:center;font-family:ui-monospace,Menlo,monospace}
+  .ch-row .ch-title{flex:1 1 auto}
+  .ch-row.bad input{border-color:#f87171;background:#fef2f2}
+  .plain-out{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13.5px}
+  .plan-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9;line-height:1.55;overflow-wrap:anywhere}
+  .plan-row .pt{flex:0 0 64px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+  .check-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9;line-height:1.55;overflow-wrap:anywhere;align-items:flex-start}
+  .check-item input[type=checkbox]{margin-top:3px;flex:0 0 auto;width:16px;height:16px}
+  .check-item .cl{font-weight:700;font-size:13.5px}
+  .check-item .cd{font-size:12.5px;color:#475569}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;font-size:11.5px;letter-spacing:.02em;flex:0 0 auto}
+  .badge.ok{background:#dcfce7;color:#166534}
+  .badge.error{background:#fee2e2;color:#991b1b}
+  .badge.manual{background:#fef3c7;color:#92400e}
+  .badge.done{background:#dcfce7;color:#166534}
+  .stat-row{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0}
+  .stat{min-width:96px}
+  .stat .n{font-size:24px;font-weight:800;line-height:1.1}
+  .stat .l{font-size:12px;color:#64748b;font-weight:600}
+  .note-box{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;font-size:13.5px;line-height:1.55;margin-top:12px}
+  footer{color:#94a3b8;text-align:center;padding:10px 20px 28px;font-size:13px;line-height:1.6}
+  footer a{color:#f87171}
+</style>
+</head>
+<body>
+<header>
+  <h1>Upload Pack <span>Studio</span></h1>
+  <p>You finished editing — now the upload fields are due. Paste your transcript and leave with the whole publish pack: three checked titles, a description with validated chapters, tags inside the 500-character limit, hashtags, a pinned comment, a cards/end-screen plan, a community post and a preflight checklist. Edit anything and the checks re-run instantly. Deterministic rules, no network, everything stays in your browser.</p>
+</header>
+<main>
+  <section class="panel" aria-label="Input">
+    <h2>1 · Your video</h2>
+    <p class="hint">Paste a transcript, add the topic and target keywords, then generate. The bundled sample (a fictional British castle-mystery video) is preloaded — one click produces its full pack.</p>
+    <div class="actions">
+      <button type="button" class="btn-primary" id="generateBtn">Generate upload pack</button>
+      <button type="button" class="btn-ghost" id="sampleBtn">Reload sample</button>
+    </div>
+    <label for="topic">Video topic / title draft</label>
+    <input type="text" id="topic" placeholder="e.g. The Vanished Lord of Blackmere Castle">
+    <label for="keywords">Target keywords (comma-separated)</label>
+    <input type="text" id="keywords" placeholder="e.g. blackmere castle, medieval mystery, british history">
+    <label for="duration">Video duration (optional — M:SS or minutes; blank = estimate from transcript)</label>
+    <input type="text" id="duration" placeholder="e.g. 11:30">
+    <label for="transcript">Transcript</label>
+    <textarea id="transcript" rows="16" placeholder="00:00 Opening line of the video…&#10;01:12 Next section…"></textarea>
+    <div class="error-box" id="errorBox"></div>
+    <h3>Accepted transcript formats</h3>
+    <div class="fmt-box">
+      <b>Timestamped lines</b> — each opens a chapter:<br>
+      <code>00:00 The Night the Tower Went Dark</code><br>
+      <code>1:03:12 A later section title</code><br>
+      Timestamps may be <code>M:SS</code> or <code>H:MM:SS</code>; spoken text after the timestamp becomes the chapter body.<br><br>
+      <b>Plain text</b> — heading-like lines (short, Title Case, no full stop) open sections; timestamps are estimated from word count at ~150 words/minute and marked as estimates. With no headings, paragraphs are grouped into sections.
+    </div>
+    <h3>Preflight rules enforced</h3>
+    <div class="fmt-box">
+      Chapters: first at <b>0:00</b>, at least <b>3</b>, each <b>10s+</b> apart, strictly increasing.<br>
+      Titles: <b>≤100</b> characters hard limit, warning over <b>60</b> (truncation).<br>
+      Tags: <b>≤500</b> characters total. Description: <b>≤5,000</b> characters, chapters block present and in order.<br>
+      Cards at ~40% and ~70%; end screen inside the last 20 seconds.
+    </div>
+    <div class="note-box"><b>Honest limits:</b> titles and tags do not guarantee ranking — they make the upload complete and checkable, not viral. Chapter quality follows transcript quality: vague section lines make vague chapters. The sample video, castle and people are fictional.</div>
+  </section>
+
+  <section aria-label="Upload pack">
+    <div class="panel" id="packPanel">
+      <h2>2 · Your upload pack</h2>
+      <div class="status warnonly" id="statusBox">Load the sample or paste a transcript, then generate the pack.</div>
+      <div class="stat-row" id="statRow"></div>
+      <div class="actions">
+        <button type="button" class="btn-dark" id="copyAllBtn">Copy whole pack</button>
+        <span class="copied" id="copyAllNote"></span>
+      </div>
+      <div id="packOut"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  Upload Pack Studio — free and open source (MIT). Built by Muhammad AbuBakar Azam.<br>
+  <a href="https://github.com/mrabr381/youtube-upload-pack-studio">Star it on GitHub</a> · <a href="https://www.buymeacoffee.com/muhammadabubakar">Buy Me a Coffee</a>
+</footer>
+<script src="pack.js"></script>
+<script src="samples-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
